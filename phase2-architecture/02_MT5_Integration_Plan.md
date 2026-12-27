@@ -1,6 +1,6 @@
 # MT5 + Exness Integration Plan
 
-**Date:** 2026-12-27 · **Status:** Design only, awaiting approval. Nothing here has been run against your account yet.
+**Date:** 2026-12-27 · **Status:** Architecture validated 2026-12-27. Read-only first; nothing here has been run against your account yet.
 
 ## 1. The honest starting point
 

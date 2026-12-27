@@ -1,8 +1,24 @@
 # Development Roadmap + Technical Limitations
 
-**Date:** 2026-12-27 · **Status:** Design only. Each stage starts only after your approval of the previous stage's output.
+**Date:** 2026-12-27 · **Status:** Architecture validated (audit doc 07). Each implementation step starts only after approval of the previous step's output.
 
 ## Roadmap
+
+### Implementation sequence (governing order) and stage mapping
+
+| Step | Implementation step | Maps to stage below |
+|---:|---|---|
+| 1 | Project foundation | 2.1 (with probe) |
+| 2 | MT5 read-only connection (probe) | 2.1 |
+| 3 | Historical data collector | 2.2 |
+| 4 | Data validation and storage (+ measurement report) | 2.2–2.3 |
+| 5 | Simulation broker | 2.4 |
+| 6 | Risk engine | 2.5 (before any demo order) |
+| 7 | Strategy development | Phase 3 gate — separate approval |
+| 8 | Backtesting | Phase 3, using 2.4 machinery |
+| 9 | Demo trading | 2.5 |
+| 10 | Live deployment readiness review | After demo gates (doc 04 §6) |
+
 
 ### Stage 2.0 — Architecture approval (this document set)
 You review: architecture, MT5 plan, data/storage design, risk defaults, diagram, limitations, and answer the account questions (account type, demo availability, exact symbol name, PC/VPS).

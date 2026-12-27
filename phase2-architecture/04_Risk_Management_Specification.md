@@ -1,6 +1,6 @@
 # Risk Management Specification
 
-**Date:** 2026-12-27 · **Status:** Design proposal — limit values below are **proposed defaults for your approval**, not yet active. No trading of any kind is enabled by this document.
+**Date:** 2026-12-27 · **Status:** Architecture validated 2026-12-27 — limit *values* below remain **proposed defaults for your approval** (decision D2), not yet active. No trading of any kind is enabled by this document.
 
 ## 1. Principles
 

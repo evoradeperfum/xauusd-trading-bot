@@ -1,6 +1,6 @@
 # Phase 2 — XAUUSD Automated Trading Bot: Technical Architecture
 
-**Date:** 2026-12-27 · **Status:** Design only — awaiting user approval. No code implemented, no strategy, no live/demo trading.
+**Date:** 2026-12-27 · **Status:** Architecture validated 2026-12-27 (audit doc 07; specs doc 08). No code implemented, no strategy, no live/demo trading.
 **Stack (user-specified):** Exness broker · MetaTrader 5 terminal · XAUUSD · Windows 11 · Python
 **Phase 1 basis:** `~/workspace/xauusd-phase1-research/` (10 documents). Key inherited conclusions: retail XAUUSD is a broker CFD with no true volume; 85% win rate at 1:2 R:R (+1.55R/trade) is almost certainly unrealistic as stated and is treated only as a measured research target; broker specs must be retrieved, never assumed.
 

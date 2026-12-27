@@ -1,6 +1,6 @@
 # Historical Data Collection Plan + Database/Storage Design
 
-**Date:** 2026-12-27 · **Status:** Design only, awaiting approval.
+**Date:** 2026-12-27 · **Status:** Architecture validated 2026-12-27; implementation not started.
 
 ## 1. What we collect
 

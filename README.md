@@ -4,7 +4,7 @@ Evidence-based research and system design for an automated XAUUSD (gold) trading
 
 **Stack (planned):** Exness broker · MetaTrader 5 · Python · Windows 11
 
-> **Status:** Research and design only. No strategy has been implemented, no backtest results are claimed, and no live or demo trading has been done from this repository. Educational material only — not financial advice. Leveraged CFD trading carries a high risk of loss.
+> **Status:** Phase 1 research complete; Phase 2 architecture complete and validated (2026-12-27). Research and design only. No strategy has been implemented, no backtest results are claimed, and no live or demo trading has been done from this repository. Educational material only — not financial advice. Leveraged CFD trading carries a high risk of loss.
 
 ## Contents
 
@@ -32,6 +32,10 @@ Key Phase 1 conclusions:
 4. Risk management specification (independent veto layer; no martingale/grid by construction)
 5. System component diagram (Markdown/Mermaid + SVG)
 6. Development roadmap and technical limitations
+7. Architecture audit report (gaps, contradictions, open decisions)
+8. Technical specifications (entry point, config, interfaces, risk checks R-01…R-13)
+9. Component interaction and failure handling
+10. Phase 2 completion checklist
 
 ## Principles
 
