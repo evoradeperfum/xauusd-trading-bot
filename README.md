@@ -99,3 +99,26 @@ Later steps (each separately approved): MT5 read-only probe, data
 collection, validation/storage, simulation broker, risk engine, strategy
 (Phase 3 gate), backtesting, demo trading, live readiness review. See
 `phase2-architecture/10_Phase2_Completion_Checklist.md`.
+
+## Deployment architecture (Stage 1 design complete, 2026-12-27)
+
+Planned three-component system — design only, nothing implemented yet,
+awaiting approval before Stage 2:
+
+- **Dashboard (Vercel):** Next.js + TypeScript, auth, account profiles,
+  bot controls (safe monitoring mode), live monitoring, logs/reports.
+  Never talks to MT5; never stores plaintext broker passwords.
+- **Control plane:** PostgreSQL + realtime WSS gateway (Vercel functions
+  cannot host persistent WebSockets, so the gateway lives outside them).
+  Signed, expiring, idempotent commands; full audit.
+- **Trading engine (Windows VPS):** this Python project + a future
+  remote-agent with outbound-only WSS (no inbound ports), DPAPI-protected
+  keys, browser-encrypted credential decryption in-process, independent
+  command validation. Engine runs independently of the browser session.
+
+Demo connection + read-only inspection first; real-account connection is
+read-only, gated by an engine-side flag the dashboard cannot set, and
+trading permission remains disabled until a separate phase and explicit
+approval. Full design, threat model, failure handling, and the 10-stage
+roadmap: [`deployment-architecture/`](deployment-architecture/01_System_Architecture.md).
+Step 2's Windows MT5 probe is still pending validation.
