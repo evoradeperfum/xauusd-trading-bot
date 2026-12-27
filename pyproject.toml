@@ -13,6 +13,7 @@ dependencies = ["pydantic>=2.7,<3"]
 [project.optional-dependencies]
 dev = ["pytest>=8,<9"]
 mt5 = ["MetaTrader5>=5.0.45; sys_platform == 'win32'"]
+agent = ["cryptography>=43", "ably>=3.1", "pywin32>=306; sys_platform == 'win32'"]
 
 [project.scripts]
 xauusd-bot = "xauusd_bot.cli:main"

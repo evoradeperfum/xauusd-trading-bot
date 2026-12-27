@@ -14,7 +14,7 @@ Files: `dashboard/**`, migrations. Deps: D-DEP-1/2/3 decisions.
 Acceptance: user can register/login; no engine features yet.
 Tests: auth flows, session expiry, CSRF, owner-scoping, rate limits.
 
-## Stage 3 — Windows engine remote-agent
+## Stage 3 — Windows engine remote-agent ✅ (implemented 2026-12-27; docs 12–13; Ably live connection pending Stage 4 token issuer)
 Tasks: `remote_agent` module — pairing, DPAPI key storage, outbound WSS,
 heartbeat, event reporting, command verifier (no-op actions first).
 Files: `src/xauusd_bot/remote_agent/**`, tests with mock gateway.

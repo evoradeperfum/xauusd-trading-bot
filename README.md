@@ -106,7 +106,7 @@ Three-component system — Stage 1 design approved; **Stage 2 dashboard
 foundation implemented** in `dashboard/` (Next.js + TypeScript + Tailwind
 + Better Auth + Drizzle + Neon; auth, schema/migrations, responsive shell,
 Not Connected / trading Disabled states; no Ably, no MT5, no broker
-credentials). Awaiting approval before Stage 3.
+credentials). **Stage 3 remote agent implemented** (`src/xauusd_bot/remote_agent/`: identity, DPAPI keys, pairing, Ably transport adapter, heartbeat, signed safe commands; not connected to Ably yet — Stage 4 token issuer pending). Awaiting approval before Stage 4.
 
 - **Dashboard (Vercel):** Next.js + TypeScript, auth, account profiles,
   bot controls (safe monitoring mode), live monitoring, logs/reports.
