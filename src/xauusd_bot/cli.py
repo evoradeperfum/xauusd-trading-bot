@@ -22,7 +22,6 @@ from xauusd_bot.config.models import AppConfig
 from xauusd_bot.logging_.setup import setup_logging
 
 _NOT_YET = {
-    "collect": "Step 3 (historical data collector)",
     "measure": "Step 4 (data validation, storage, measurement)",
     "backtest": "Steps 5/8 (simulation broker, backtesting)",
 }
@@ -39,12 +38,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     for name, help_text in [
         ("status", "Show heartbeat/health state"),
-        ("collect", "Historical/live data collection (Step 3, not implemented yet)"),
         ("measure", "Measurement reports (Step 4, not implemented yet)"),
         ("backtest", "Backtest replay (Steps 5/8, not implemented yet)"),
         ("stop", "Request graceful shutdown via stop file"),
     ]:
         sub.add_parser(name, help=help_text)
+
+    collect = sub.add_parser(
+        "collect", help="Collect historical bars/ticks (read-only, Windows MT5)")
+    collect.add_argument("--symbol", default=None)
+    collect.add_argument("--timeframe", default="M15",
+                         choices=["M1", "M5", "M15", "M30", "H1", "H4", "D1", "TICKS"])
+    collect.add_argument("--days", type=int, default=30)
 
     probe = sub.add_parser(
         "probe", help="Read-only MT5 connection + demo/symbol validation report (Step 2)"
@@ -84,6 +89,47 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.command == "collect":
+        setup_logging(config.logging)
+        import time as _time
+        from pathlib import Path as _Path
+
+        from xauusd_bot.domain.types import Timeframe
+        from xauusd_bot.gateway.mt5_adapter import ReadOnlyMT5Gateway
+        from xauusd_bot.market_data.collector import HistoricalCollector
+        from xauusd_bot.market_data.normalization import sample_offset
+        from xauusd_bot.market_data.storage import MarketDataStore
+
+        symbol = args.symbol or config.symbol.name or "XAUUSD"
+        gateway = ReadOnlyMT5Gateway(config)
+        try:
+            gateway.connect()
+            account = gateway.account()  # demo-only, fail closed
+            gateway.symbol_spec(symbol)  # exact symbol, no substitution
+            gateway.server_offset_ms = sample_offset(gateway, symbol)
+            store = MarketDataStore(_Path(config.data.directory) / "market_data")
+            collector = HistoricalCollector(gateway, store, environment=account.classification)
+            end_ms = int(_time.time() * 1000)
+            start_ms = end_ms - args.days * 86_400_000
+            if args.timeframe == "TICKS":
+                result = collector.collect_ticks(symbol, start_ms, end_ms)
+            else:
+                result = collector.collect_bars(
+                    symbol, Timeframe(args.timeframe), start_ms, end_ms)
+            print(json.dumps({
+                "symbol": result.symbol, "timeframe": result.timeframe,
+                "records": result.records, "chunks": result.chunks,
+                "resumed_from_ms": result.resumed_from_ms,
+                "server_offset_ms": gateway.server_offset_ms,
+                "quality": result.quality.to_dict(),
+            }, indent=2))
+            return 0
+        except Exception as exc:
+            print(f"Collection failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 2
+        finally:
+            gateway.disconnect()
 
     if args.command == "probe":
         setup_logging(config.logging)

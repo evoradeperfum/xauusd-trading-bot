@@ -1,5 +1,12 @@
-"""Market data and historical data service interfaces (Steps 3-4)."""
+"""Market data: collection, normalization, validation, storage, quality."""
 
 from xauusd_bot.market_data.base import HistoricalDataService, MarketDataService
+from xauusd_bot.market_data.collector import CollectionResult, HistoricalCollector
+from xauusd_bot.market_data.quality import QualityReport, validate_bars, validate_ticks
+from xauusd_bot.market_data.storage import DatasetMeta, MarketDataStore
 
-__all__ = ["HistoricalDataService", "MarketDataService"]
+__all__ = [
+    "CollectionResult", "DatasetMeta", "HistoricalCollector",
+    "HistoricalDataService", "MarketDataService", "MarketDataStore",
+    "QualityReport", "validate_bars", "validate_ticks",
+]

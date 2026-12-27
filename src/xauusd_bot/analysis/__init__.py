@@ -1,1 +1,1 @@
-"""Market analysis (ATR, sessions, regimes). Implemented with measurement work, Steps 3-4."""
+"""Analysis: features, sessions, dataset preparation. No signals."""

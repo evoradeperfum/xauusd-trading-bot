@@ -131,14 +131,16 @@ class KeyStore:
             serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption())
         sig = keys.signing_private.private_bytes(
             serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption())
-        blob = self._protector.protect(enc + b"." + sig)
+        blob = self._protector.protect(enc + sig)  # fixed 32+32 bytes
         self._path.write_bytes(blob)
         if sys.platform != "win32":
             os.chmod(self._path, 0o600)
 
     def load(self) -> EngineKeys:
         raw = self._protector.unprotect(self._path.read_bytes())
-        enc_raw, sig_raw = raw.split(b".", 1)
+        if len(raw) != 64:
+            raise ValueError("Corrupt protected key material")
+        enc_raw, sig_raw = raw[:32], raw[32:]
         return EngineKeys(
             X25519PrivateKey.from_private_bytes(enc_raw),
             Ed25519PrivateKey.from_private_bytes(sig_raw),

@@ -125,3 +125,12 @@ trading permission remains disabled until a separate phase and explicit
 approval. Full design, threat model, failure handling, and the 10-stage
 roadmap: [`deployment-architecture/`](deployment-architecture/01_System_Architecture.md).
 Step 2's Windows MT5 probe is still pending validation.
+
+## Market data foundation
+
+Historical pipeline implemented (mock-tested): chunked/incremental
+bar+tick collection via the existing read-only gateway, measured
+server-offset UTC normalization, validation/quality reports, SQLite
+metadata + partitioned Parquet, causal feature engineering, session
+analysis, chronological dataset splits. Docs: `market-data/`.
+Actual Windows probe/collection still pending — no broker data claimed.

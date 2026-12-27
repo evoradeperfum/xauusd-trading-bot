@@ -312,11 +312,64 @@ class ReadOnlyMT5Gateway:
         )
 
     # -- read-only history/positions (interface completeness) -------------
+    # Server-time offset (server - UTC) in ms, measured by the collector
+    # from a live tick; None means timestamps stay unconverted (flagged).
+    server_offset_ms: int | None = None
+
+    def _to_utc_ms(self, server_ms: int) -> int:
+        if self.server_offset_ms is None:
+            return server_ms
+        return server_ms - self.server_offset_ms
+
     def bars(self, symbol: str, timeframe: Timeframe, start_utc_ms: int, end_utc_ms: int) -> list[Bar]:
-        raise NotImplementedError("Historical bar collection is Step 3.")
+        """Read-only historical bars via copy_rates_range (bounded by caller)."""
+        self._require_connected()
+        mt5 = self._module()
+        tf_const = getattr(mt5, f"TIMEFRAME_{timeframe.value}")
+        offset = self.server_offset_ms or 0
+        from datetime import datetime, timezone
+        start = datetime.fromtimestamp((start_utc_ms + offset) / 1000, tz=timezone.utc)
+        end = datetime.fromtimestamp((end_utc_ms + offset) / 1000, tz=timezone.utc)
+        rates = mt5.copy_rates_range(symbol, tf_const, start, end)
+        if rates is None:
+            code, message = self._last_error()
+            raise GatewayError(f"copy_rates_range failed for {symbol}: {message}", broker_code=code)
+        bars: list[Bar] = []
+        for row in rates:
+            server_ms = int(row["time"]) * 1000
+            bars.append(Bar(
+                symbol=symbol, timeframe=timeframe,
+                ts_utc_ms=self._to_utc_ms(server_ms), ts_server_raw=server_ms,
+                open=float(row["open"]), high=float(row["high"]),
+                low=float(row["low"]), close=float(row["close"]),
+                tick_volume=int(row["tick_volume"]),
+                spread_points=int(row["spread"]),
+                real_volume=int(row["real_volume"]),
+            ))
+        return bars
 
     def ticks(self, symbol: str, start_utc_ms: int, end_utc_ms: int) -> list[Tick]:
-        raise NotImplementedError("Historical tick collection is Step 3.")
+        """Read-only historical ticks via copy_ticks_range where available."""
+        self._require_connected()
+        mt5 = self._module()
+        offset = self.server_offset_ms or 0
+        from datetime import datetime, timezone
+        start = datetime.fromtimestamp((start_utc_ms + offset) / 1000, tz=timezone.utc)
+        end = datetime.fromtimestamp((end_utc_ms + offset) / 1000, tz=timezone.utc)
+        raw = mt5.copy_ticks_range(symbol, start, end, getattr(mt5, "COPY_TICKS_ALL", 0))
+        if raw is None:
+            code, message = self._last_error()
+            raise GatewayError(f"copy_ticks_range failed for {symbol}: {message}", broker_code=code)
+        ticks: list[Tick] = []
+        for row in raw:
+            server_ms = int(row["time_msc"]) if int(row["time_msc"]) else int(row["time"]) * 1000
+            ticks.append(Tick(
+                symbol=symbol, ts_utc_ms=self._to_utc_ms(server_ms),
+                ts_server_raw=server_ms, bid=float(row["bid"]), ask=float(row["ask"]),
+                last=float(row["last"]), volume=float(row["volume"]),
+                flags=int(row["flags"]),
+            ))
+        return ticks
 
     def positions(self) -> list[Position]:
         self._require_connected()
