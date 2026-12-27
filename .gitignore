@@ -13,3 +13,6 @@ STOP
 dist/
 build/
 probe_report.json
+dashboard/node_modules/
+dashboard/.next/
+dashboard/.env.local

@@ -102,8 +102,11 @@ collection, validation/storage, simulation broker, risk engine, strategy
 
 ## Deployment architecture (Stage 1 design complete, 2026-12-27)
 
-Planned three-component system — design only, nothing implemented yet,
-awaiting approval before Stage 2:
+Three-component system — Stage 1 design approved; **Stage 2 dashboard
+foundation implemented** in `dashboard/` (Next.js + TypeScript + Tailwind
++ Better Auth + Drizzle + Neon; auth, schema/migrations, responsive shell,
+Not Connected / trading Disabled states; no Ably, no MT5, no broker
+credentials). Awaiting approval before Stage 3.
 
 - **Dashboard (Vercel):** Next.js + TypeScript, auth, account profiles,
   bot controls (safe monitoring mode), live monitoring, logs/reports.

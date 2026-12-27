@@ -7,7 +7,7 @@ remain outside this roadmap (separate phases).
 ## Stage 1 — Architecture & security design ✅ (this directory)
 Acceptance: docs 01–11 + README updated; conflicts and decisions listed.
 
-## Stage 2 — Dashboard foundation, auth, database
+## Stage 2 — Dashboard foundation, auth, database ✅ (implemented 2026-12-27; Neon/Better Auth/Drizzle/Tailwind; Ably deferred to Stage 4)
 Tasks: Next.js app, auth (register/login/reset/sessions), Postgres schema
 + migrations, owner-scoped API skeleton, responsive shell pages.
 Files: `dashboard/**`, migrations. Deps: D-DEP-1/2/3 decisions.
