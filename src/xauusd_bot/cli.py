@@ -127,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
         def _iso(ms):
             return datetime.fromtimestamp(ms / 1000, tz=UTC).isoformat() if ms else None
         collection = {
+            "execution_status": "succeeded" if bars else "failed_no_data",
+            "verification": "genuine_stored_data" if bars else "unverified_no_collection",
             "symbol": "XAUUSD", "timeframe": tf.value,
             "environment": args.environment, "total_bars": len(bars),
             "first_candle_utc": _iso(bars[0].ts_utc_ms) if bars else None,
@@ -136,8 +138,10 @@ def main(argv: list[str] | None = None) -> int:
             "research_gate": gate.to_dict(),
         }
         _Path("collection_report.json").write_text(json.dumps(collection, indent=2))
+        quality_dict = quality.to_dict()
+        quality_dict["execution_status"] = "succeeded" if bars else "skipped_no_data"
         _Path("data_quality_report.json").write_text(
-            json.dumps(quality.to_dict(), indent=2))
+            json.dumps(quality_dict, indent=2))
         print(json.dumps(collection, indent=2))
         return 0 if gate.passed else 3
 

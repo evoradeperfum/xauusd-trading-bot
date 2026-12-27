@@ -26,6 +26,7 @@ def run_probe(config: AppConfig, gateway: ReadOnlyMT5Gateway | None = None) -> d
         "report": "mt5_readonly_probe",
         "timestamp_utc": datetime.now(tz=UTC).isoformat(),
         "mode": "read_only",
+        "execution_status": "pending",
         "target_symbol": target_symbol,
         "connection": {"status": "not_started"},
         "account": None,
@@ -75,6 +76,7 @@ def run_probe(config: AppConfig, gateway: ReadOnlyMT5Gateway | None = None) -> d
             report["errors"].append(str(exc))
             report["gold_candidates"] = [dataclasses.asdict(r) for r in gw.gold_candidates()]
             report["connection"]["status"] = "connected_symbol_missing"
+            report["execution_status"] = "failed"
             return report
 
         tick = gw.tick(target_symbol)
@@ -88,6 +90,7 @@ def run_probe(config: AppConfig, gateway: ReadOnlyMT5Gateway | None = None) -> d
                 f"Resolved symbol {spec.name!r} differs from target {target_symbol!r}."
             )
         report["connection"]["status"] = "ok"
+        report["execution_status"] = "succeeded"
         log.info(
             "probe_completed",
             extra={"fields": {"symbol": spec.name, "classification": account.classification}},
@@ -95,6 +98,7 @@ def run_probe(config: AppConfig, gateway: ReadOnlyMT5Gateway | None = None) -> d
         return report
     except GatewayError as exc:
         report["connection"]["status"] = "failed"
+        report["execution_status"] = "failed"
         report["errors"].append(f"{type(exc).__name__}: {exc}")
         log.error("probe_failed", extra={"fields": {"error": type(exc).__name__}})
         return report

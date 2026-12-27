@@ -11,7 +11,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def test_actual_demo_probe() -> None:
-    from xauusd_bot.config.settings import load_config
+    from xauusd_bot.config.loader import load_config
     from xauusd_bot.gateway.probe import run_probe
 
     report = run_probe(load_config(None))
