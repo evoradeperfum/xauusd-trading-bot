@@ -1,0 +1,24 @@
+{
+  "execution_status": "blocked_at_data_gate",
+  "generated_utc": "2026-12-27",
+  "data_gate": {
+    "passed": false,
+    "symbol": "XAUUSD",
+    "timeframe": "M15",
+    "environment": "demo",
+    "records": 0,
+    "minimum_required": 5000,
+    "reasons": [
+      "probe_report.json not found (Windows probe not run)",
+      "collection_report.json not found (collection not run)",
+      "data_quality_report.json not found",
+      "No market-data store / Parquet dataset present",
+      "Account classification and broker specifications unverified"
+    ]
+  },
+  "strategies_evaluated": [],
+  "results": null,
+  "ranking": null,
+  "edge_identified": null,
+  "note": "No performance metrics produced. Mock/synthetic data must not be used for evaluation."
+}
