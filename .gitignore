@@ -1,0 +1,10 @@
+.env
+*.env
+__pycache__/
+.venv/
+data/
+*.sqlite
+*.db
+*.parquet
+logs/
+STOP
