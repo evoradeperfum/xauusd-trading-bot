@@ -43,6 +43,12 @@ def build_parser() -> argparse.ArgumentParser:
     ]:
         sub.add_parser(name, help=help_text)
 
+    validate = sub.add_parser(
+        "validate-data", help="Write collection/quality/gate reports from stored data")
+    validate.add_argument("--timeframe", default="M15",
+                          choices=["M1", "M5", "M15", "M30", "H1", "H4", "D1"])
+    validate.add_argument("--environment", default="demo", choices=["demo", "real"])
+
     backtest = sub.add_parser(
         "backtest", help="Strategy research backtest (gated on genuine data)")
     backtest.add_argument("--timeframe", default="M15",
@@ -94,6 +100,46 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.command == "validate-data":
+        setup_logging(config.logging)
+        from datetime import UTC, datetime
+        from pathlib import Path as _Path
+
+        from xauusd_bot.domain.types import Timeframe
+        from xauusd_bot.market_data.quality import validate_bars
+        from xauusd_bot.market_data.storage import MarketDataStore
+        from xauusd_bot.research.gate import check_data_gate
+
+        root = _Path(config.data.directory) / "market_data"
+        tf = Timeframe(args.timeframe)
+        gate = check_data_gate(root, timeframe=tf, environment=args.environment)
+        bars = []
+        datasets = []
+        if root.is_dir():
+            store = MarketDataStore(root)
+            try:
+                bars = store.read_bars("XAUUSD", tf, args.environment, 0, 2**62)
+                datasets = store.datasets()
+            finally:
+                store.close()
+        quality = validate_bars(bars, tf)
+        def _iso(ms):
+            return datetime.fromtimestamp(ms / 1000, tz=UTC).isoformat() if ms else None
+        collection = {
+            "symbol": "XAUUSD", "timeframe": tf.value,
+            "environment": args.environment, "total_bars": len(bars),
+            "first_candle_utc": _iso(bars[0].ts_utc_ms) if bars else None,
+            "last_candle_utc": _iso(bars[-1].ts_utc_ms) if bars else None,
+            "datasets_provenance": datasets,
+            "timestamp_normalization": "measured server offset at collection; raw preserved",
+            "research_gate": gate.to_dict(),
+        }
+        _Path("collection_report.json").write_text(json.dumps(collection, indent=2))
+        _Path("data_quality_report.json").write_text(
+            json.dumps(quality.to_dict(), indent=2))
+        print(json.dumps(collection, indent=2))
+        return 0 if gate.passed else 3
 
     if args.command == "backtest":
         setup_logging(config.logging)
@@ -147,6 +193,10 @@ def main(argv: list[str] | None = None) -> int:
             store = MarketDataStore(_Path(config.data.directory) / "market_data")
             collector = HistoricalCollector(gateway, store, environment=account.classification)
             end_ms = int(_time.time() * 1000)
+            if args.timeframe != "TICKS":
+                from xauusd_bot.domain.types import TIMEFRAME_SECONDS
+                step = TIMEFRAME_SECONDS[Timeframe(args.timeframe)] * 1000
+                end_ms = (end_ms // step) * step - 1  # exclude incomplete candle
             start_ms = end_ms - args.days * 86_400_000
             if args.timeframe == "TICKS":
                 result = collector.collect_ticks(symbol, start_ms, end_ms)
