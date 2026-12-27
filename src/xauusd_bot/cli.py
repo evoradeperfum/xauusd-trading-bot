@@ -23,7 +23,6 @@ from xauusd_bot.logging_.setup import setup_logging
 
 _NOT_YET = {
     "measure": "Step 4 (data validation, storage, measurement)",
-    "backtest": "Steps 5/8 (simulation broker, backtesting)",
 }
 
 
@@ -39,10 +38,16 @@ def build_parser() -> argparse.ArgumentParser:
     for name, help_text in [
         ("status", "Show heartbeat/health state"),
         ("measure", "Measurement reports (Step 4, not implemented yet)"),
-        ("backtest", "Backtest replay (Steps 5/8, not implemented yet)"),
+
         ("stop", "Request graceful shutdown via stop file"),
     ]:
         sub.add_parser(name, help=help_text)
+
+    backtest = sub.add_parser(
+        "backtest", help="Strategy research backtest (gated on genuine data)")
+    backtest.add_argument("--timeframe", default="M15",
+                          choices=["M1", "M5", "M15", "M30", "H1", "H4", "D1"])
+    backtest.add_argument("--environment", default="demo", choices=["demo", "real"])
 
     collect = sub.add_parser(
         "collect", help="Collect historical bars/ticks (read-only, Windows MT5)")
@@ -89,6 +94,37 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.command == "backtest":
+        setup_logging(config.logging)
+        from pathlib import Path as _Path
+
+        from xauusd_bot.domain.types import Timeframe
+        from xauusd_bot.market_data.storage import MarketDataStore
+        from xauusd_bot.research.backtest import run_backtest
+        from xauusd_bot.research.gate import check_data_gate
+        from xauusd_bot.research.metrics import compute_metrics, rank_strategies
+        from xauusd_bot.research.strategies import all_strategies
+
+        root = _Path(config.data.directory) / "market_data"
+        gate = check_data_gate(root, timeframe=Timeframe(args.timeframe),
+                               environment=args.environment)
+        print(json.dumps({"data_gate": gate.to_dict()}, indent=2))
+        if not gate.passed:
+            print("Research pipeline stopped at the data validation gate. "
+                  "No performance results produced.", file=sys.stderr)
+            return 3
+        store = MarketDataStore(root)
+        try:
+            bars = store.read_bars("XAUUSD", Timeframe(args.timeframe),
+                                   args.environment, 0, 2**62)
+        finally:
+            store.close()
+        metrics = [compute_metrics(run_backtest(s, bars)) for s in all_strategies()]
+        print(json.dumps({"ranked_out_of_sample_pending":
+                          [m.to_dict() for m in rank_strategies(metrics)]},
+                         indent=2, default=str))
+        return 0
 
     if args.command == "collect":
         setup_logging(config.logging)

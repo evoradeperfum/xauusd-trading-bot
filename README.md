@@ -134,3 +134,12 @@ server-offset UTC normalization, validation/quality reports, SQLite
 metadata + partitioned Parquet, causal feature engineering, session
 analysis, chronological dataset splits. Docs: `market-data/`.
 Actual Windows probe/collection still pending — no broker data claimed.
+
+## Phase 3 strategy research
+
+Research framework implemented (`src/xauusd_bot/research/`, docs in
+`phase3/`): data validation gate, 4 causal strategies, MTF alignment,
+event-driven backtester, metrics, walk-forward/sensitivity/baseline.
+**Data gate currently FAILS (no genuine MT5 data yet)** — `backtest`
+command stops with a validation report and produces no performance
+numbers. Windows probe + collection required first.
