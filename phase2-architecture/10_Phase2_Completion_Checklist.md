@@ -41,7 +41,7 @@
 ## D. Implementation sequence (each step separately approved)
 
 1. [x] Project foundation — repo layout, config, logging, tests skeleton (done 2026-12-27; 22 foundation tests passing, no MT5)
-2. MT5 read-only connection — probe; retrieve/validate actual Exness specs
+2. [~] MT5 read-only connection — adapter + probe implemented and mock-tested 2026-12-27 (44 tests); actual Exness Standard Cent demo run on Windows still pending to retrieve/validate real specs
 3. Historical data collector — backfill + live capture
 4. Data validation and storage — pipeline, quality reports, measurement report
 5. Simulation broker — SimGateway + cost model from measured data

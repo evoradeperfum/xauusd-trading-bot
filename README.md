@@ -4,7 +4,7 @@ Evidence-based research and system design for an automated XAUUSD (gold) trading
 
 **Stack (planned):** Exness broker · MetaTrader 5 · Python · Windows 11
 
-> **Status:** Phase 1 research complete; Phase 2 architecture complete and validated; **Implementation Step 1 (project foundation) complete** (2026-12-27). No MT5 connection, no strategy, no backtest results claimed, and no live or demo trading has been done from this repository. Educational material only — not financial advice. Leveraged CFD trading carries a high risk of loss.
+> **Status:** Phase 1 research complete; Phase 2 architecture complete and validated; **Implementation Step 1 (foundation) and Step 2 (read-only MT5 adapter + probe) complete in code** (2026-12-27), validated by mocked tests. The probe still needs its first run on the Windows PC against the Exness Standard Cent demo account to retrieve actual specifications. No strategy, no backtest results claimed, and no live or demo trading has been done from this repository. Educational material only — not financial advice. Leveraged CFD trading carries a high risk of loss.
 
 ## Contents
 
@@ -47,12 +47,16 @@ Key Phase 1 conclusions:
 
 ## Implementation
 
-Step 1 provides the foundational Python package only: configuration
+Step 1 provides the foundational Python package: configuration
 (TOML + environment overrides, pydantic-validated), structured JSON logging
 with rotation, application lifecycle with heartbeat and graceful shutdown,
-CLI structure, and foundational interfaces. `ExecutionService` is disabled —
-every order-placement/modification method raises `NotImplementedError`.
-There is no MT5 connection and no operational order path.
+CLI structure, and foundational interfaces. Step 2 adds a strictly
+read-only MT5 adapter and probe: it connects to the terminal, rejects any
+account not confirmed as demo, discovers/validates the exact `XAUUSD`
+symbol specifications retrieved from MT5 (never hardcoded), and writes a
+structured JSON report with the account login masked. `ExecutionService`
+remains disabled — every order-placement/modification method raises
+`NotImplementedError`, and the read-only adapter exposes no order path.
 
 Requires Python 3.11+.
 
@@ -67,6 +71,21 @@ python -m xauusd_bot --help          # if installed: xauusd-bot --help
 python -m xauusd_bot --config config.toml status
 python -m xauusd_bot --config config.toml run --duration-seconds 5
 ```
+
+### Read-only MT5 probe (Windows, Step 2)
+
+On the Windows PC: install MT5, log in manually to the Exness Standard
+Cent **demo** account, then:
+
+```powershell
+pip install -r requirements-windows.txt
+python -m xauusd_bot --config config.toml probe --output probe_report.json
+```
+
+The probe fails closed if the account is not demo or the exact `XAUUSD`
+symbol/specifications do not validate (available XAU/GOLD symbols are
+reported, never auto-substituted). Send `probe_report.json` back for review;
+it contains no password and the login is masked.
 
 Note: running from a source checkout without installing needs `src` on
 `PYTHONPATH` (pytest is preconfigured for this in `pyproject.toml`), or

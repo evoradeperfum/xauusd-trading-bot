@@ -66,14 +66,15 @@ def test_risk_decision_defaults() -> None:
     assert decision.intent is None
 
 
-def test_no_metatrader5_import_anywhere() -> None:
+def test_metatrader5_imported_only_by_adapter() -> None:
+    """Step 2: only gateway/mt5_adapter.py may import MetaTrader5 (lazily)."""
     import pathlib
 
     src = pathlib.Path(__file__).resolve().parents[1] / "src"
-    offenders = [
-        str(p)
+    importers = sorted(
+        str(p.relative_to(src))
         for p in src.rglob("*.py")
         if "import MetaTrader5" in p.read_text(encoding="utf-8")
         or "from MetaTrader5" in p.read_text(encoding="utf-8")
-    ]
-    assert offenders == []
+    )
+    assert importers == ["xauusd_bot/gateway/mt5_adapter.py"]

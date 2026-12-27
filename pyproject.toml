@@ -5,13 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "xauusd-bot"
 version = "0.1.0"
-description = "XAUUSD trading bot — foundational package (Implementation Step 1: no MT5, no strategy, no execution)"
+description = "XAUUSD trading bot — foundation + read-only MT5 probe (no strategy, no execution)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2.7,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<9"]
+mt5 = ["MetaTrader5>=5.0.45; sys_platform == 'win32'"]
 
 [project.scripts]
 xauusd-bot = "xauusd_bot.cli:main"

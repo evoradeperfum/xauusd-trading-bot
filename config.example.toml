@@ -1,4 +1,5 @@
-# Example configuration. Copy to config.toml and adjust.
+# Example configuration (Exness Standard Cent, MT5 demo, XAUUSD).
+# Copy to config.toml and adjust.
 # No broker specifications belong here: contract size, tick value, volume
 # limits etc. are retrieved from MT5 at runtime (Step 2), never hardcoded.
 # No account password is ever stored; MT5 terminal login is manual.
@@ -8,7 +9,7 @@
 expect_demo = true
 
 [symbol]
-# name = "XAUUSD"             # optional exact name; discovery pattern used otherwise
+name = "XAUUSD"               # exact target symbol; never auto-substituted
 discovery_pattern = "*XAUUSD*"
 
 [data]
@@ -26,3 +27,9 @@ directory = "logs"
 max_bytes = 10485760
 backup_count = 5
 console = true
+
+[mt5]
+# terminal_path = "C:\\Program Files\\MetaTrader 5\\terminal64.exe"  # optional
+initialize_timeout_ms = 60000
+reconnect_attempts = 3
+reconnect_backoff_seconds = 2.0

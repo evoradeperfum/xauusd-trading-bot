@@ -46,7 +46,7 @@ def test_cli_run_readonly_then_status(tmp_path: Path, capsys: pytest.CaptureFixt
 
 def test_cli_future_commands_not_implemented(tmp_path: Path) -> None:
     cfg = _write_config(tmp_path)
-    for command in ("probe", "collect", "measure", "backtest"):
+    for command in ("collect", "measure", "backtest"):
         assert main(["--config", str(cfg), command]) == 2
 
 

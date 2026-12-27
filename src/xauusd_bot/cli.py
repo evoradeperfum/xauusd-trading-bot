@@ -1,9 +1,10 @@
 """Command-line interface (doc 08, section 1).
 
-Step 1 implements the command structure, ``status``, ``stop``, and a
-read-only ``run`` heartbeat loop. Commands belonging to later steps exist
-but report that they are not implemented yet — they never connect to MT5
-and never place or simulate orders.
+Step 1 implemented the command structure, ``status``, ``stop``, and a
+read-only ``run`` heartbeat loop. Step 2 adds ``probe``: a strictly
+read-only MT5 connection that validates the demo account and exact symbol
+specifications. Later-step commands report that they are not implemented
+yet. Nothing here places or simulates orders.
 """
 
 from __future__ import annotations
@@ -21,7 +22,6 @@ from xauusd_bot.config.models import AppConfig
 from xauusd_bot.logging_.setup import setup_logging
 
 _NOT_YET = {
-    "probe": "Step 2 (MT5 read-only connection)",
     "collect": "Step 3 (historical data collector)",
     "measure": "Step 4 (data validation, storage, measurement)",
     "backtest": "Steps 5/8 (simulation broker, backtesting)",
@@ -31,23 +31,30 @@ _NOT_YET = {
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="xauusd-bot",
-        description="XAUUSD trading bot (Step 1 foundation: no MT5, no strategy, no execution)",
+        description="XAUUSD trading bot (read-only MT5 probe; no strategy, no execution)",
     )
     parser.add_argument("--version", action="version", version=f"xauusd-bot {__version__}")
     parser.add_argument("--config", type=Path, default=None, help="Path to TOML config file")
     sub = parser.add_subparsers(dest="command", required=True)
 
     for name, help_text in [
-        ("probe", "Read-only MT5 spec/account dump (Step 2, not implemented yet)"),
+        ("status", "Show heartbeat/health state"),
         ("collect", "Historical/live data collection (Step 3, not implemented yet)"),
         ("measure", "Measurement reports (Step 4, not implemented yet)"),
         ("backtest", "Backtest replay (Steps 5/8, not implemented yet)"),
-        ("status", "Show heartbeat/health state"),
         ("stop", "Request graceful shutdown via stop file"),
     ]:
         sub.add_parser(name, help=help_text)
 
-    run = sub.add_parser("run", help="Run the application loop (read-only in Step 1)")
+    probe = sub.add_parser(
+        "probe", help="Read-only MT5 connection + demo/symbol validation report (Step 2)"
+    )
+    probe.add_argument(
+        "--output", type=Path, default=Path("probe_report.json"),
+        help="Where to write the JSON report (default: probe_report.json)",
+    )
+
+    run = sub.add_parser("run", help="Run the application loop (read-only)")
     run.add_argument("--mode", choices=["readonly"], default="readonly")
     run.add_argument(
         "--duration-seconds",
@@ -77,6 +84,17 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.command == "probe":
+        setup_logging(config.logging)
+        from xauusd_bot.gateway.probe import run_probe
+
+        report = run_probe(config)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
+        print(json.dumps(report, indent=2, default=str))
+        print(f"Report written to {args.output}", file=sys.stderr)
+        return 0 if report["connection"]["status"] == "ok" else 2
 
     if args.command == "status":
         heartbeat = read_heartbeat(config.app.heartbeat_file)

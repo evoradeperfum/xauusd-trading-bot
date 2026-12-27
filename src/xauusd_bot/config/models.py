@@ -46,9 +46,17 @@ class LoggingConfig(_Section):
     console: bool = True
 
 
+class MT5Config(_Section):
+    terminal_path: Path | None = None
+    initialize_timeout_ms: int = Field(default=60_000, ge=1_000, le=300_000)
+    reconnect_attempts: int = Field(default=3, ge=0, le=10)
+    reconnect_backoff_seconds: float = Field(default=2.0, ge=0.0, le=60.0)
+
+
 class AppConfig(_Section):
     account: AccountConfig = AccountConfig()
     symbol: SymbolConfig = SymbolConfig()
     data: DataConfig = DataConfig()
     app: AppSection = AppSection()
     logging: LoggingConfig = LoggingConfig()
+    mt5: MT5Config = MT5Config()

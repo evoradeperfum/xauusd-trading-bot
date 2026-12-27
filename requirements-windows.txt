@@ -1,0 +1,4 @@
+# Windows-only: run on the Windows PC with the MT5 terminal installed and
+# logged in to the Exness Standard Cent DEMO account.
+-r requirements.txt
+MetaTrader5>=5.0.45

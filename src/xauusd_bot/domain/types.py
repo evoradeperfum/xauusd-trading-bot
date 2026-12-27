@@ -32,6 +32,7 @@ class Tick:
     ts_server_raw: int
     bid: float
     ask: float
+    last: float = 0.0
 
     @property
     def spread(self) -> float:
@@ -87,6 +88,17 @@ class SymbolSpec:
     currency_margin: str
     trade_mode: int
     retrieved_at_utc_ms: int
+    visible: bool = False
+    select: bool = False
+    bid: float = 0.0
+    ask: float = 0.0
+    last: float = 0.0
+    volume_limit: float = 0.0
+    calc_mode: int = 0
+    margin_initial: float = 0.0
+    margin_maintenance: float = 0.0
+    description: str = ""
+    path: str = ""
     raw: dict = field(default_factory=dict, compare=False)
 
 
@@ -95,6 +107,9 @@ class TerminalState:
     connected: bool
     trade_allowed: bool
     build: int | None = None
+    company: str = ""
+    name: str = ""
+    dlls_allowed: bool = False
 
 
 @dataclass(frozen=True)
@@ -107,6 +122,12 @@ class AccountState:
     margin: float
     free_margin: float
     leverage: int
+    server: str = ""
+    company: str = ""
+    trade_allowed: bool = False
+    trade_expert_allowed: bool = False
+    margin_level: float = 0.0
+    classification: str = "unknown"  # demo | contest | real | unknown
 
 
 @dataclass(frozen=True)
