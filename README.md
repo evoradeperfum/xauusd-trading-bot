@@ -4,7 +4,7 @@ Evidence-based research and system design for an automated XAUUSD (gold) trading
 
 **Stack (planned):** Exness broker · MetaTrader 5 · Python · Windows 11
 
-> **Status:** Phase 1 research complete; Phase 2 architecture complete and validated (2026-12-27). Research and design only. No strategy has been implemented, no backtest results are claimed, and no live or demo trading has been done from this repository. Educational material only — not financial advice. Leveraged CFD trading carries a high risk of loss.
+> **Status:** Phase 1 research complete; Phase 2 architecture complete and validated; **Implementation Step 1 (project foundation) complete** (2026-12-27). No MT5 connection, no strategy, no backtest results claimed, and no live or demo trading has been done from this repository. Educational material only — not financial advice. Leveraged CFD trading carries a high risk of loss.
 
 ## Contents
 
@@ -44,3 +44,39 @@ Key Phase 1 conclusions:
 - Every important claim is sourced or labelled as a hypothesis.
 - Results are never manipulated, overfitted, or selectively reported to meet an accuracy target.
 - Demo/paper validation before any live capital.
+
+## Implementation
+
+Step 1 provides the foundational Python package only: configuration
+(TOML + environment overrides, pydantic-validated), structured JSON logging
+with rotation, application lifecycle with heartbeat and graceful shutdown,
+CLI structure, and foundational interfaces. `ExecutionService` is disabled —
+every order-placement/modification method raises `NotImplementedError`.
+There is no MT5 connection and no operational order path.
+
+Requires Python 3.11+.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp config.example.toml config.toml   # Windows: copy config.example.toml config.toml
+
+python -m pytest                     # foundation tests (no MT5 needed)
+python -m xauusd_bot --help          # if installed: xauusd-bot --help
+python -m xauusd_bot --config config.toml status
+python -m xauusd_bot --config config.toml run --duration-seconds 5
+```
+
+Note: running from a source checkout without installing needs `src` on
+`PYTHONPATH` (pytest is preconfigured for this in `pyproject.toml`), or
+install the package with `pip install -e .`.
+
+Environment overrides use `XAUUSD_BOT__<SECTION>__<KEY>`, e.g.
+`XAUUSD_BOT__DATA__POLL_INTERVAL_MS=250`. Unknown keys and invalid values
+are rejected at startup.
+
+Later steps (each separately approved): MT5 read-only probe, data
+collection, validation/storage, simulation broker, risk engine, strategy
+(Phase 3 gate), backtesting, demo trading, live readiness review. See
+`phase2-architecture/10_Phase2_Completion_Checklist.md`.

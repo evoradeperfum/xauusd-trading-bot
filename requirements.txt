@@ -1,0 +1,4 @@
+# Runtime dependencies for Implementation Step 1 only.
+# MetaTrader5, pandas, pyarrow and duckdb are intentionally NOT included yet:
+# they arrive with the steps that need them (see phase2-architecture/08, section 10).
+pydantic>=2.7,<3

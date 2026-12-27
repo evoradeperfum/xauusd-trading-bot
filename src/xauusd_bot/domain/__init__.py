@@ -1,0 +1,53 @@
+"""Domain types and errors shared across modules."""
+
+from xauusd_bot.domain.errors import (
+    AmbiguousResultError,
+    BrokerRejectedError,
+    GatewayError,
+    MarketClosedError,
+    NotConnectedError,
+    SpecInvalidError,
+    StaleDataError,
+    SymbolNotFoundError,
+    WrongAccountError,
+)
+from xauusd_bot.domain.types import (
+    AccountState,
+    Bar,
+    Deal,
+    Direction,
+    OrderIntent,
+    OrderResult,
+    Position,
+    Signal,
+    SymbolRef,
+    SymbolSpec,
+    TerminalState,
+    Tick,
+    Timeframe,
+)
+
+__all__ = [
+    "AccountState",
+    "AmbiguousResultError",
+    "Bar",
+    "BrokerRejectedError",
+    "Deal",
+    "Direction",
+    "GatewayError",
+    "MarketClosedError",
+    "NotConnectedError",
+    "OrderIntent",
+    "OrderResult",
+    "Position",
+    "Signal",
+    "SpecInvalidError",
+    "StaleDataError",
+    "SymbolNotFoundError",
+    "SymbolRef",
+    "SymbolSpec",
+    "TerminalState",
+    "Tick",
+    "Timeframe",
+    "WrongAccountError",
+]

@@ -1,0 +1,28 @@
+# Example configuration. Copy to config.toml and adjust.
+# No broker specifications belong here: contract size, tick value, volume
+# limits etc. are retrieved from MT5 at runtime (Step 2), never hardcoded.
+# No account password is ever stored; MT5 terminal login is manual.
+
+[account]
+# expected_login = 12345678   # optional; verified against MT5 in Step 2
+expect_demo = true
+
+[symbol]
+# name = "XAUUSD"             # optional exact name; discovery pattern used otherwise
+discovery_pattern = "*XAUUSD*"
+
+[data]
+directory = "data"
+poll_interval_ms = 500
+stale_tick_threshold_ms = 5000
+
+[app]
+heartbeat_file = "data/heartbeat.json"
+stop_file = "STOP"
+
+[logging]
+level = "INFO"
+directory = "logs"
+max_bytes = 10485760
+backup_count = 5
+console = true

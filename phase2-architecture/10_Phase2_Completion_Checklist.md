@@ -40,7 +40,7 @@
 
 ## D. Implementation sequence (each step separately approved)
 
-1. Project foundation — repo layout, config, logging, tests skeleton
+1. [x] Project foundation — repo layout, config, logging, tests skeleton (done 2026-12-27; 22 foundation tests passing, no MT5)
 2. MT5 read-only connection — probe; retrieve/validate actual Exness specs
 3. Historical data collector — backfill + live capture
 4. Data validation and storage — pipeline, quality reports, measurement report
